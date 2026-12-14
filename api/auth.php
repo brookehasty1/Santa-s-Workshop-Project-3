@@ -69,5 +69,7 @@ api_run(['GET', 'POST'], function ($method) {
     }
     session_regenerate_id(true);
     $_SESSION['user_id'] = $userId;
-    return current_user($userId);
+    $me = current_user($userId);
+    $_SESSION['username'] = $me['user']['username']; // shown in the page header
+    return $me;
 });

@@ -1,17 +1,12 @@
 <?php
 // Ranked completed games for one board size, difficulty and assistance class.
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/layout.php';
 ini_set('display_errors', '0');
 
 function pick($key, array $allowed, $default)
 {
     $v = isset($_GET[$key]) && is_string($_GET[$key]) ? $_GET[$key] : null;
     return in_array($v, $allowed, true) ? $v : $default;
-}
-
-function h($value)
-{
-    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
 function label($value)
@@ -50,40 +45,28 @@ try {
 
 function select($name, $text, array $options, $current)
 {
-    echo '<label for="' . h($name) . '">' . h($text) . '</label> ';
+    echo '<span class="field"><label for="' . h($name) . '">' . h($text) . '</label> ';
     echo '<select id="' . h($name) . '" name="' . h($name) . '">';
     foreach ($options as $value => $title) {
         $sel = (string) $value === (string) $current ? ' selected' : '';
         echo '<option value="' . h($value) . '"' . $sel . '>' . h($title) . '</option>';
     }
-    echo '</select> ';
+    echo '</select></span> ';
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Leaderboard - Santa's Workshop</title>
-  <link rel="stylesheet" href="assets/css/style.css">
-  <style>
-    .table-scroll { overflow-x: auto; }
-    .leaderboard { border-collapse: collapse; width: 100%; }
-    .leaderboard th, .leaderboard td { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid currentColor; }
-  </style>
-</head>
-<body>
-  <nav><a href="index.php">Home</a> | <a href="game.php">Play</a></nav>
-  <main>
+<?php page_head("Leaderboard · Santa's Workshop", 'leaderboard', page_user()); ?>
+<main id="main" class="container leaderboard-page">
+  <section class="panel">
     <h1>Leaderboard</h1>
-    <form method="get">
+    <p class="muted small">Fastest completed puzzles, compared only with the same board, difficulty and help level. Times are measured by the server.</p>
+    <form method="get" class="filter-row">
       <?php
       select('size', 'Board', array_combine(BOARD_SIZES, array_map(function ($n) { return $n . 'x' . $n; }, BOARD_SIZES)), $size);
       select('difficulty', 'Difficulty', array_combine(DIFFICULTIES, array_map('label', DIFFICULTIES)), $difficulty);
       select('mode', 'Mode', array_merge(['all' => 'All modes'], array_combine(MODES, array_map('label', MODES))), $mode);
       select('assist', 'Assistance', ['none' => 'Unassisted', 'used' => 'Assisted'], $assist);
       ?>
-      <button type="submit">Show</button>
+      <button type="submit" class="btn btn-primary btn-sm">Show</button>
     </form>
 
     <?php if ($unavailable): ?>
@@ -92,7 +75,7 @@ function select($name, $text, array $options, $current)
       <p role="status">No completed games in this category yet.</p>
     <?php else: ?>
       <div class="table-scroll" role="region" aria-label="Leaderboard results" tabindex="0">
-        <table class="leaderboard">
+        <table class="data-table leaderboard">
           <caption><?= h("{$size}x{$size}, " . label($difficulty) . ', ' . ($assist === 'used' ? 'assisted' : 'unassisted') . ' (' . count($rows) . ' results, fastest first)') ?></caption>
           <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Mode</th><th scope="col">Time (s)</th><th scope="col">Moves</th><th scope="col">Date (UTC)</th></tr></thead>
           <tbody>
@@ -110,6 +93,6 @@ function select($name, $text, array $options, $current)
         </table>
       </div>
     <?php endif; ?>
-  </main>
-</body>
-</html>
+  </section>
+</main>
+<?php page_foot(); ?>

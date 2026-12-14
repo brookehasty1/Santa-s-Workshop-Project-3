@@ -1,0 +1,203 @@
+/*
+ * themes.css — Christmas theme appearances.
+ * themes.js sets <html data-theme="…"> from player performance / time of day.
+ * Every colour used elsewhere comes from these variables.
+ */
+
+:root,
+[data-theme="workshop"] {
+    --bg-1: #f3f6ff;
+    --bg-2: #e3ebfd;
+    --surface: #ffffff;
+    --surface-2: #f6f8ff;
+    --text: #22284a;
+    --muted: #5d6585;
+    --border: #dde3f3;
+    --accent: #c8374f;
+    --accent-ink: #ffffff;
+    --accent-2: #2f7d55;
+    --gold: #e2a82f;
+    --link: #4b3bb5;
+    --good: #23824f;
+    --good-bg: #e2f5ea;
+    --muted-bg: #eceef6;
+    --focus: #4b3bb5;
+    --tile-edge: rgba(255, 255, 255, 0.55);
+    --board-bg: #1e2b55;
+    --hint: #ffd84d;
+    --chart: #4b3bb5;
+    --chart-grid: #e3e7f3;
+    --shadow: 0 10px 30px rgba(34, 40, 74, 0.10);
+    --hero-grad: linear-gradient(135deg, #5b3fa0 0%, #3d5fb0 100%);
+    --snow: #ffffff;
+    color-scheme: light;
+}
+
+[data-theme="candy_cane"] {
+    --bg-1: #fff5f7;
+    --bg-2: #fbe0e6;
+    --surface: #ffffff;
+    --surface-2: #fff4f6;
+    --text: #3b1621;
+    --muted: #7c5560;
+    --border: #f2d3db;
+    --accent: #c8203f;
+    --accent-ink: #ffffff;
+    --accent-2: #23824f;
+    --gold: #d99a26;
+    --link: #a3173a;
+    --good: #23824f;
+    --good-bg: #e2f5ea;
+    --muted-bg: #f7e8ec;
+    --focus: #a3173a;
+    --tile-edge: rgba(255, 255, 255, 0.6);
+    --board-bg: #7a1f3d;
+    --hint: #fff1c2;
+    --chart: #a3173a;
+    --chart-grid: #f2dde3;
+    --shadow: 0 10px 30px rgba(120, 20, 50, 0.12);
+    --hero-grad: repeating-linear-gradient(135deg, #b81d3c 0 26px, #c92a4a 26px 52px);
+    --snow: #ffffff;
+    color-scheme: light;
+}
+
+[data-theme="midnight"] {
+    --bg-1: #0a0f2c;
+    --bg-2: #1a2350;
+    --surface: #161e45;
+    --surface-2: #1d2654;
+    --text: #eef1ff;
+    --muted: #a8b1d8;
+    --border: #2c3670;
+    --accent: #ff6b81;
+    --accent-ink: #1a0f1a;
+    --accent-2: #63d39d;
+    --gold: #ffd36b;
+    --link: #a99bff;
+    --good: #63d39d;
+    --good-bg: rgba(99, 211, 157, 0.16);
+    --muted-bg: rgba(255, 255, 255, 0.08);
+    --focus: #ffd36b;
+    --tile-edge: rgba(255, 255, 255, 0.35);
+    --board-bg: #070b1f;
+    --hint: #ffe066;
+    --chart: #a99bff;
+    --chart-grid: #2a3366;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --hero-grad: linear-gradient(135deg, #10163d 0%, #2d3a7c 100%);
+    --snow: #dfe7ff;
+    color-scheme: dark;
+}
+
+[data-theme="aurora"] {
+    --bg-1: #031a27;
+    --bg-2: #0b3d47;
+    --surface: #0d2f3c;
+    --surface-2: #123947;
+    --text: #e8fffa;
+    --muted: #9fcfc6;
+    --border: #1d4d5a;
+    --accent: #ff7aa8;
+    --accent-ink: #1b0a12;
+    --accent-2: #6ff0c3;
+    --gold: #ffe27a;
+    --link: #8fe9ff;
+    --good: #6ff0c3;
+    --good-bg: rgba(111, 240, 195, 0.15);
+    --muted-bg: rgba(255, 255, 255, 0.08);
+    --focus: #6ff0c3;
+    --tile-edge: rgba(200, 255, 240, 0.4);
+    --board-bg: #021520;
+    --hint: #9dffd8;
+    --chart: #6ff0c3;
+    --chart-grid: #1d4552;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --hero-grad: linear-gradient(135deg, #052b3a 0%, #0f6b6b 60%, #3a8f6b 100%);
+    --snow: #e8fffa;
+    color-scheme: dark;
+}
+
+[data-theme="fireside"] {
+    --bg-1: #fff5ec;
+    --bg-2: #fbe2cd;
+    --surface: #fffaf5;
+    --surface-2: #fff2e6;
+    --text: #3a2320;
+    --muted: #7a5a50;
+    --border: #f0d6c2;
+    --accent: #c4402f;
+    --accent-ink: #ffffff;
+    --accent-2: #2e7a4f;
+    --gold: #d9892a;
+    --link: #9b3424;
+    --good: #2e7a4f;
+    --good-bg: #e3f3e8;
+    --muted-bg: #f4e6da;
+    --focus: #9b3424;
+    --tile-edge: rgba(255, 240, 225, 0.55);
+    --board-bg: #3b1c2f;
+    --hint: #ffc46b;
+    --chart: #c4402f;
+    --chart-grid: #f0dccd;
+    --shadow: 0 10px 30px rgba(90, 40, 20, 0.12);
+    --hero-grad: linear-gradient(135deg, #6b2a3a 0%, #b25a3c 100%);
+    --snow: #fff8ef;
+    color-scheme: light;
+}
+
+[data-theme="golden"] {
+    --bg-1: #fffbea;
+    --bg-2: #f6e8bd;
+    --surface: #fffdf5;
+    --surface-2: #fff8e3;
+    --text: #352812;
+    --muted: #6e5c36;
+    --border: #eedfb0;
+    --accent: #b8322a;
+    --accent-ink: #ffffff;
+    --accent-2: #2c7a4a;
+    --gold: #c8901a;
+    --link: #6a3fb0;
+    --good: #2c7a4a;
+    --good-bg: #e6f4e5;
+    --muted-bg: #f3ecd4;
+    --focus: #6a3fb0;
+    --tile-edge: rgba(255, 245, 200, 0.6);
+    --board-bg: #3a2a6e;
+    --hint: #fff1a8;
+    --chart: #6a3fb0;
+    --chart-grid: #efe4c2;
+    --shadow: 0 10px 30px rgba(110, 80, 10, 0.14);
+    --hero-grad: linear-gradient(135deg, #3a2a6e 0%, #c8901a 100%);
+    --snow: #fff6cf;
+    color-scheme: light;
+}
+
+/* theme swatches in the selector / legend */
+.theme-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: var(--muted-bg);
+    color: var(--text);
+    font-size: 0.85rem;
+}
+
+/* smooth palette changes when the theme switches */
+body,
+.card,
+.panel,
+.btn,
+.stat-tile {
+    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+}
+
+/* Windows high-contrast / forced colours: keep tiles and focus visible */
+@media (forced-colors: active) {
+    .tile { border: 1px solid CanvasText; }
+    .tile.is-hint { outline: 3px solid Highlight; }
+    .tile.is-movable { outline: 1px dashed CanvasText; }
+    .chart .bar-up, .chart .bar-down, .chart .bar-zero { fill: CanvasText; }
+}

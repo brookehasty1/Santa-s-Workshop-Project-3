@@ -1,0 +1,178 @@
+/*
+ * animations.css — Tile movement, hint/power-up effects, victory celebration,
+ * snowfall. Everything here is switched off for prefers-reduced-motion and
+ * for the in-game "Effects off" toggle (.effects-off on <html>).
+ */
+
+/* ------------------------------ tile movement ------------------------------ */
+.tile {
+    transition:
+        transform 0.17s cubic-bezier(0.25, 0.8, 0.3, 1),
+        filter 0.25s ease,
+        box-shadow 0.25s ease;
+    will-change: transform;
+}
+.board[data-size="8"] .tile,
+.board[data-size="10"] .tile { transition-duration: 0.12s, 0.25s, 0.25s; }
+
+/* gentle "breathing" glow on tiles next to the gap */
+.tile.is-adjacent::before { animation: adjacent-breathe 2.2s ease-in-out infinite; }
+@keyframes adjacent-breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+
+/* illegal click */
+.tile.is-bump { animation: bump 0.32s ease; }
+@keyframes bump {
+    0%, 100% { translate: 0 0; }
+    25% { translate: -4px 0; }
+    50% { translate: 4px 0; }
+    75% { translate: -2px 0; }
+}
+
+/* magic hint */
+.tile.is-hint { animation: hint-glow 0.9s ease-in-out infinite; }
+@keyframes hint-glow {
+    0%, 100% { box-shadow: inset 0 0 0 3px var(--hint), 0 0 8px 2px var(--hint); }
+    50% { box-shadow: inset 0 0 0 3px var(--hint), 0 0 22px 8px var(--hint); }
+}
+@keyframes hint-countdown {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+/* preview fade */
+.board-preview.is-showing { animation: fade-in 0.25s ease; }
+
+/* timer moods */
+.timer[data-mood="over"] .timer-text { animation: over-pulse 1s ease-in-out infinite; }
+@keyframes over-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+/* ------------------------------ victory ------------------------------ */
+/* tiles hop in a wave once the board is solved (delay by home index) */
+.board.is-solved .tile {
+    animation: solved-wave 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+    animation-delay: calc(var(--i, 0) * 18ms);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 70%, transparent);
+}
+@keyframes solved-wave {
+    0% { scale: 1; filter: brightness(1); }
+    40% { scale: 1.08; filter: brightness(1.35); }
+    100% { scale: 1; filter: brightness(1); }
+}
+.board.is-solved .tile-num { transition: opacity 0.6s ease 0.6s; opacity: 0; }
+.board-frame:has(.board.is-solved) { animation: frame-glow 1.6s ease-out 1; }
+@keyframes frame-glow {
+    0% { box-shadow: var(--shadow), 0 0 0 0 var(--gold); }
+    40% { box-shadow: var(--shadow), 0 0 0 10px color-mix(in srgb, var(--gold) 50%, transparent); }
+    100% { box-shadow: var(--shadow), 0 0 0 0 transparent; }
+}
+
+.confetti-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    pointer-events: none;
+    overflow: hidden;
+}
+.confetti {
+    position: absolute;
+    top: -40px;
+    line-height: 1;
+    animation-name: confetti-fall;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+    animation-fill-mode: forwards;
+}
+.confetti.c0 { color: #ffffff; }
+.confetti.c1 { color: #ffd84d; }
+.confetti.c2 { color: #e8445e; }
+.confetti.c3 { color: #3fbf7f; }
+.confetti.c4 { color: #6cc4ff; }
+@keyframes confetti-fall {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translate(var(--drift, 0), 110vh) rotate(var(--spin, 360deg)); opacity: 0; }
+}
+
+dialog[open] { animation: dialog-pop 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); }
+@keyframes dialog-pop {
+    from { opacity: 0; transform: translateY(16px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+}
+.gift-new .gift-icon { animation: gift-bounce 0.9s ease 0.4s both; }
+@keyframes gift-bounce {
+    0% { transform: scale(0.3) rotate(-20deg); opacity: 0; }
+    60% { transform: scale(1.2) rotate(8deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); }
+}
+
+/* ------------------------------ ambience ------------------------------ */
+.snow-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+.snowflake {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: var(--snow);
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+    animation-name: snow-fall, snow-sway;
+    animation-timing-function: linear, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+    animation-direction: normal, alternate;
+}
+@keyframes snow-fall { to { transform: translateY(105vh); } }
+@keyframes snow-sway { from { margin-left: -12px; } to { margin-left: 12px; } }
+/* keep page content above the snow */
+.site-header, main, .site-footer { position: relative; z-index: 1; }
+.site-header { z-index: 20; }
+/* on light themes the snow needs a soft shadow to be visible */
+[data-theme="workshop"] .snowflake,
+[data-theme="candy_cane"] .snowflake,
+[data-theme="fireside"] .snowflake,
+[data-theme="golden"] .snowflake { box-shadow: 0 0 3px rgba(60, 80, 140, 0.45); }
+
+.toast { animation: toast-in 0.3s ease; }
+.toast.is-leaving { animation: toast-out 0.4s ease forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(8px); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.btn-primary.pulse { animation: cta-pulse 2s ease-in-out infinite; }
+@keyframes cta-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+    50% { box-shadow: 0 0 0 8px transparent; }
+}
+
+/* ------------------------------ reduced motion ------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+    /* keep the countdown bars meaningful without movement: show them static */
+    .tile.is-hint::after,
+    .board-preview.is-showing::after { animation: none !important; }
+    .snow-layer,
+    .confetti-layer { display: none !important; }
+}
+
+.effects-off .snow-layer,
+.effects-off .confetti-layer { display: none !important; }
+.effects-off .tile.is-adjacent::before,
+.effects-off .board.is-solved .tile,
+.effects-off .board-frame,
+.effects-off .tile.is-hint,
+.effects-off .timer { animation: none !important; }

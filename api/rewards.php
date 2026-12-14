@@ -12,5 +12,10 @@ api_run(['GET', 'POST'], function ($method) {
             return award_gifts($userId, find_session($userId, $gameId));
         });
     }
-    return ['new_gifts' => $new, 'inventory' => get_inventory($userId)];
+    return [
+        'new_gifts' => $new,
+        'inventory' => get_inventory($userId),
+        // every gift, so the front end can show locked ones too
+        'catalog'   => query('SELECT code, name, description FROM gifts ORDER BY id')->fetchAll(),
+    ];
 });

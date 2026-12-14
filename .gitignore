@@ -1,0 +1,4 @@
+# Database login for each machine — copy includes/config.local.example.php and fill it in
+includes/config.local.php
+.claude/
+.DS_Store

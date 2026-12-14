@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend demo - Santa's Workshop</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 1rem auto; padding: 0 16px; }
+  button, input, select { font-size: 1rem; padding: .35rem .6rem; margin: .15rem 0; }
+  #board { display: grid; gap: 3px; max-width: 420px; margin: .75rem 0; }
+  #board button { aspect-ratio: 1; margin: 0; padding: 0; min-width: 0; }
+  #board button.blank { visibility: hidden; }
+  #board button.hint { background: #ffd54f; }
+  pre { background: #f2f2f2; color: #111; padding: .5rem; overflow: auto; max-height: 300px; }
+</style>
+</head>
+<body>
+<h1>Backend demo</h1>
+<p>
+  <input id="user" placeholder="username" aria-label="Username">
+  <input id="pass" type="password" placeholder="password (8+)" aria-label="Password">
+  <button data-do="register">Register</button>
+  <button data-do="login">Log in</button>
+  <button data-do="logout">Log out</button>
+</p>
+<p>
+  <label>Size <select id="size"><option>3</option><option selected>4</option><option>6</option><option>8</option><option>10</option></select></label>
+  <button data-do="start">New game</button>
+  <button data-do="reset">Reset</button>
+  <button data-do="abandon">Abandon</button>
+  <button data-do="hint">Hint</button>
+  <button data-do="preview">Preview</button>
+</p>
+<p id="status" role="status">Register or log in first.</p>
+<div id="board"></div>
+<p>
+  <button data-do="difficulty">Next difficulty</button>
+  <button data-do="gifts">Gifts</button>
+  <button data-do="story">Story</button>
+  <button data-do="stats">Stats</button>
+  <button data-do="history">History</button>
+  <a href="leaderboard.php" target="_blank">Leaderboard</a>
+</p>
+<pre id="out" aria-label="Last server response"></pre>
+
+<script>
+const $ = id => document.getElementById(id);
+let game = null, board = [], moves = [], busy = false;
+
+async function api(url, body) {
+  const options = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  let res, json;
+  try {
+    res = await fetch(url, { ...options, signal: AbortSignal.timeout(8000) });
+    json = await res.json();
+  } catch (e) {
+    throw new Error('No valid reply from the server. Visit-only: nothing is confirmed as saved.');
+  }
+  $('out').textContent = res.status + ' ' + url + '\n' + JSON.stringify(json, null, 2);
+  if (!json.ok) throw new Error(json.error.message);
+  return json.data;
+}
+
+const say = text => $('status').textContent = text;
+const size = () => game.size;
+
+function draw(hint, preview) {
+  const tiles = preview || board;
+  $('board').style.gridTemplateColumns = `repeat(${size()}, 1fr)`;
+  $('board').replaceChildren(...tiles.map((n, pos) => {
+    const b = document.createElement('button');
+    b.textContent = n || '';
+    b.className = n === 0 ? 'blank' : pos === hint ? 'hint' : '';
+    b.onclick = () => run(() => move(pos));
+    return b;
+  }));
+}
+
+async function move(pos) {
+  if (!game) return;
+  const n = size(), blank = board.indexOf(0);
+  const sameRow = Math.floor(pos / n) === Math.floor(blank / n);
+  if (pos === blank || (!sameRow && pos % n !== blank % n)) return say('Illegal move.');
+  const step = (sameRow ? 1 : n) * (pos > blank ? 1 : -1);
+  for (let i = blank; i !== pos; i += step) board[i] = board[i + step];
+  board[pos] = 0;
+  moves.push(pos);
+  draw();
+  say(`Moves: ${moves.length}`);
+  if (board.every((v, i) => v === (i + 1) % (n * n))) {
+    const d = await api('api/save_game.php', { action: 'complete', game_id: game.game_id, moves });
+    game = null;
+    say(`Saved. ${d.move_count} moves, ${(d.duration_ms / 1000).toFixed(1)}s. Next: ${d.next.next_difficulty}.`);
+  }
+}
+
+async function start(extra) {
+  const g = await api('api/save_game.php', { action: 'start', mode: 'workshop', ...extra });
+  game = g; board = g.board.slice(); moves = [];
+  draw();
+  say(`Game ${g.game_id}: ${g.size}x${g.size}, ${g.difficulty} (${g.difficulty_source}). Click a tile in the blank's row or column.`);
+}
+
+let lastPuzzle = null;
+const actions = {
+  register: () => auth('register'),
+  login: () => auth('login'),
+  logout: async () => { await api('api/auth.php', { action: 'logout' }); game = null; lastPuzzle = null; $('board').replaceChildren(); say('Logged out.'); },
+  start: async () => { await start({ size: Number($('size').value) }); lastPuzzle = game.puzzle_id; },
+  reset: async () => { if (lastPuzzle) await start({ puzzle_id: lastPuzzle }); else say('Start a game first.'); },
+  abandon: async () => {
+    if (!game) return say('No active game.');
+    await api('api/save_game.php', { action: 'abandon', game_id: game.game_id });
+    game = null; say('Abandoned.');
+  },
+  hint: () => assist('hint'),
+  preview: () => assist('preview'),
+  difficulty: () => api('api/get_difficulty.php?size=' + $('size').value),
+  gifts: () => api('api/rewards.php'),
+  story: () => api('api/story.php'),
+  stats: () => api('api/get_player_stats.php'),
+  history: () => api('api/get_games.php')
+};
+
+async function auth(action) {
+  const d = await api('api/auth.php', { action, username: $('user').value, password: $('pass').value });
+  game = null; lastPuzzle = null; $('board').replaceChildren();
+  say(`Logged in as ${d.user.username}.`);
+}
+
+async function assist(type) {
+  if (!game) return say('No active game.');
+  const d = await api('api/powerups.php', { game_id: game.game_id, type, moves });
+  const left = d.powerups[type];
+  say(`${type} used. Left this run: ${left.run_remaining}, stored: ${left.stored}.`);
+  draw(d.effect.move, d.effect.solved_board);
+  if (type === 'preview') busy = true;            // no moves while the preview is showing
+  const shownFor = game.game_id, count = moves.length;
+  setTimeout(() => {
+    if (type === 'preview') busy = false;
+    if (game && game.game_id === shownFor && (type === 'preview' || moves.length === count)) draw();
+  }, d.effect.display_seconds * 1000);
+}
+
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  try { await task(); }
+  catch (e) { say(e.message); }
+  busy = false;
+}
+
+document.querySelectorAll('[data-do]').forEach(b => b.onclick = () => {
+  const name = b.dataset.do;
+  if (name === 'hint' || name === 'preview') {
+    if (!busy) assist(name).catch(e => say(e.message));
+  } else run(actions[name]);
+});
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 A sliding tile puzzle with adaptive difficulty, row/column slide shuffling, gifts, holiday power-ups and a Christmas story mode. Built with HTML, CSS, JavaScript, PHP and MySQL.
 
-**Live site:** https://codd.cs.gsu.edu/~bhasty1/SantasWorkshop/
+**Live site:** [https://codd.cs.gsu.edu/~bhasty1/SantasWorkshop/](https://codd.cs.gsu.edu/~bhasty1/santasWorkshopFinal/game.php)
 
 ## Credits
 - **JavaScript and CSS:** Hamza Yasin

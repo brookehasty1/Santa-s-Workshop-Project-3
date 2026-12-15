@@ -49,7 +49,7 @@ function solution($gameId)
 
 function start($extra = [])
 {
-    list($code, $r) = call('POST', '/api/save_game.php', $extra + ['action' => 'start', 'size' => 3, 'mode' => 'workshop']);
+    list($code, $r) = call('POST', '/api/save_game.php', $extra + ['action' => 'start', 'size' => 3, 'mode' => 'candy_cane']);
     if ($code !== 200) { echo "start failed: $code " . json_encode($r) . "\n"; exit(1); }
     return $r['data'];
 }
@@ -81,7 +81,7 @@ check('protected endpoint without login is 401', $code === 401);
 $name = register();
 list($code) = call('POST', '/api/save_game.php', '{bad json');
 check('malformed JSON is 400', $code === 400);
-list($code) = call('POST', '/api/save_game.php', ['action' => 'start', 'size' => '3', 'mode' => 'workshop']);
+list($code) = call('POST', '/api/save_game.php', ['action' => 'start', 'size' => '3', 'mode' => 'candy_cane']);
 check('string "3" is not coerced to size 3 (422)', $code === 422);
 list($code) = call('POST', '/api/save_game.php', 'action=start', 'application/x-www-form-urlencoded');
 check('form post is refused (415)', $code === 415);

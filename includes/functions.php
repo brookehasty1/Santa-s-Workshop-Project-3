@@ -5,7 +5,7 @@ require_once __DIR__ . '/db_connect.php';
 
 const BOARD_SIZES  = [3, 4, 6, 8, 10];
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
-const MODES        = ['workshop', 'reindeer', 'north_pole'];
+const MODES        = ['candy_cane', 'midnight', 'fireside', 'golden'];
 const MAX_MOVES    = 20000;
 
 class ApiError extends Exception

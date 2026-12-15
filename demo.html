@@ -95,7 +95,7 @@ async function move(pos) {
 }
 
 async function start(extra) {
-  const g = await api('api/save_game.php', { action: 'start', mode: 'workshop', ...extra });
+  const g = await api('api/save_game.php', { action: 'start', mode: 'candy_cane', ...extra });
   game = g; board = g.board.slice(); moves = [];
   draw();
   say(`Game ${g.game_id}: ${g.size}x${g.size}, ${g.difficulty} (${g.difficulty_source}). Click a tile in the blank's row or column.`);

@@ -22,7 +22,8 @@
     const $ = id => document.getElementById(id);
     const P = () => global.Puzzle;
     const A = () => global.Adaptive;
-    const MODES = { workshop: 'Workshop', reindeer: 'Reindeer', north_pole: 'North Pole' };
+    // Game modes (stored with each game by the server). Each one is also a visual theme.
+    const MODES = { candy_cane: 'Candy Cane', midnight: 'Midnight', fireside: 'Fireside', golden: 'Golden' };
 
     /* =============================== API client =============================== */
     class ApiError extends Error {
@@ -446,8 +447,8 @@
             this.sizeFromUrl = P().isValidSize(q.get('size'));
             this.size = this.sizeFromUrl ? Number(q.get('size')) : Number(readLocal('santa.size', P().DEFAULT_SIZE));
             if (!P().isValidSize(this.size)) this.size = P().DEFAULT_SIZE;
-            this.mode = MODES[q.get('mode')] ? q.get('mode') : readLocal('santa.mode', 'workshop');
-            if (!MODES[this.mode]) this.mode = 'workshop';
+            this.mode = MODES[q.get('mode')] ? q.get('mode') : readLocal('santa.mode', 'candy_cane');
+            if (!MODES[this.mode]) this.mode = 'candy_cane';
 
             this.data = { runs: [], stats: null, recommendation: null, theme: null, rewards: null, story: null };
             this.loadError = null;
@@ -467,6 +468,26 @@
             await this.refresh(true);
 
             if (leftover) await this._handleLeftover(leftover);
+
+            // "My stats" links to game.php#stats. The browser jumps to #stats before the
+            // panels above it have loaded, so jump again once they are rendered.
+            global.addEventListener('hashchange', () => this.showSection(true));
+            this.showSection(true);
+        }
+
+        /** Highlight "Play" or "My stats" in the nav and scroll to the statistics when asked. */
+        showSection(scroll) {
+            const onStats = global.location.hash === '#stats';
+            document.querySelectorAll('.site-nav a').forEach(a => {
+                const href = a.getAttribute('href');
+                const current = onStats ? href === 'game.php#stats' : href === 'game.php';
+                if (current) a.setAttribute('aria-current', 'page');
+                else a.removeAttribute('aria-current');
+            });
+            if (onStats && scroll) {
+                const el = $('stats');
+                if (el) el.scrollIntoView({ behavior: global.Themes.prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+            }
         }
 
         /* ---------------- data ---------------- */
@@ -480,11 +501,12 @@
                     if (MODES[d.preferences.preferred_mode]) this.mode = d.preferences.preferred_mode;
                     $('size-select').value = String(this.size);
                     $('mode-select').value = this.mode;
-                    if (!this.state.current) this._showIdleBoard();
                     if (d.recommendation && Number(d.recommendation.size) !== this.size) {
                         this.data.recommendation = await this.backend.recommend(this.size);
                     }
                 }
+                // The idle board was drawn before the data arrived: redraw it with the real next difficulty.
+                if (first && !this.state.current) this._showIdleBoard();
                 this.setSyncStatus(this.backend.kind === 'server' ? 'ok' : 'guest',
                     this.backend.kind === 'server'
                         ? 'Signed in as ' + CFG.user.username + ' — every move is checked and saved by the server.'
@@ -581,6 +603,10 @@
             modeSel.addEventListener('change', () => {
                 this.mode = modeSel.value;
                 writeLocal('santa.mode', this.mode);
+                // Modes are visual: picking one switches the page and puzzle picture to its look.
+                global.Themes.setPreference(this.mode);
+                $('theme-select').value = this.mode;
+                this.applyTheme(false);
                 this._savePrefs();
             });
 
@@ -614,6 +640,12 @@
             themeSel.value = global.Themes.getPreference();
             themeSel.addEventListener('change', () => {
                 global.Themes.setPreference(themeSel.value);
+                if (MODES[themeSel.value]) {
+                    // Picking a mode's look in the Theme list selects that mode too.
+                    this.mode = themeSel.value;
+                    modeSel.value = this.mode;
+                    writeLocal('santa.mode', this.mode);
+                }
                 this.applyTheme(false);
                 this._savePrefs();
             });

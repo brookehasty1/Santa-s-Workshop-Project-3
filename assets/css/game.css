@@ -13,12 +13,9 @@
     align-items: start;
 }
 .play-area { grid-area: play; display: grid; gap: 0.9rem; justify-items: center; }
-@media (min-width: 981px) {
-    /* keep the board in view while the side panels scroll */
-    .play-area { position: sticky; top: 72px; }
-}
 .side { grid-area: side; display: grid; gap: 1rem; }
-.stats-area { grid-area: stats; }
+/* scroll-margin keeps the "My stats" jump clear of the sticky site header */
+.stats-area { grid-area: stats; scroll-margin-top: 84px; }
 
 .sync-status {
     width: 100%;

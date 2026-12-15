@@ -8,8 +8,9 @@
  *   within 2× par time                        → candy_cane
  *   slower                                    → fireside (cosy and encouraging)
  *   no completed runs yet                     → workshop
- * "Auto" also switches the default workshop look to Silent Night after dark.
- * Players can pin any theme, including Silent Night and Golden Star.
+ * "Auto" also switches the default workshop look to Midnight after dark.
+ * Players can pin any theme. The four game modes (Candy Cane, Midnight,
+ * Fireside, Golden) are also themes: picking a mode switches to its look.
  */
 (function (global) {
     'use strict';
@@ -28,15 +29,15 @@
             sky: ['#041c2e', '#0d5563'], ground: '#e4fbf7', accent: '#c93f6b', glow: '#9dffd8', tree: '#1d8a66'
         },
         fireside: {
-            label: 'Cozy Fireside', icon: '🔥',
+            label: 'Fireside', icon: '🔥',
             sky: ['#3b1c2f', '#b25a3c'], ground: '#fbeee2', accent: '#c4402f', glow: '#ffc46b', tree: '#2e7a4f'
         },
         midnight: {
-            label: 'Silent Night', icon: '🌙',
+            label: 'Midnight', icon: '🌙',
             sky: ['#070b1f', '#26336a'], ground: '#cfd9f2', accent: '#b8344d', glow: '#ffe28a', tree: '#1f6e48'
         },
         golden: {
-            label: 'Golden Star', icon: '⭐',
+            label: 'Golden', icon: '⭐',
             sky: ['#3a2a6e', '#e0a946'], ground: '#fff6e2', accent: '#c8372f', glow: '#fff1a8', tree: '#2c8650'
         }
     };

@@ -11,15 +11,15 @@ require_once __DIR__ . '/includes/layout.php';
 
 $user = page_user();
 $sizeOptions = [3 => '3×3', 4 => '4×4 (default)', 6 => '6×6', 8 => '8×8', 10 => '10×10'];
-$modeOptions = ['workshop' => '🎅 Workshop', 'reindeer' => '🦌 Reindeer', 'north_pole' => '❄️ North Pole'];
+$modeOptions = ['candy_cane' => '🍬 Candy Cane', 'midnight' => '🌙 Midnight', 'fireside' => '🔥 Fireside', 'golden' => '⭐ Golden'];
 $themeOptions = [
     'auto'       => 'Auto (your performance & time of day)',
     'workshop'   => "🎅 Santa's Workshop",
     'candy_cane' => '🍬 Candy Cane',
     'aurora'     => '🌌 Northern Lights',
-    'fireside'   => '🔥 Cozy Fireside',
-    'midnight'   => '🌙 Silent Night',
-    'golden'     => '⭐ Golden Star',
+    'fireside'   => '🔥 Fireside',
+    'midnight'   => '🌙 Midnight',
+    'golden'     => '⭐ Golden',
 ];
 
 page_head("Play · Santa's Workshop", 'play', $user, ['assets/css/game.css'], "Play Santa's Workshop, an adaptive festive sliding-tile puzzle.");

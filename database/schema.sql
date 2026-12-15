@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS user_preferences (
   color_scheme   ENUM('day','night') NOT NULL DEFAULT 'day',
   sound_enabled  TINYINT(1) NOT NULL DEFAULT 0,
   preferred_size TINYINT UNSIGNED NOT NULL DEFAULT 4,
-  preferred_mode VARCHAR(20) NOT NULL DEFAULT 'workshop',
+  preferred_mode VARCHAR(20) NOT NULL DEFAULT 'candy_cane',
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
